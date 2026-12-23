@@ -1,4 +1,4 @@
-# 01 NTC Thermistor-Based Temperature Sensor
+# NTC Thermistor-Based Temperature Sensor
 
 ## Project Overview
 
