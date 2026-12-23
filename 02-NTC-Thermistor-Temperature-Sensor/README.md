@@ -94,7 +94,7 @@ over the selected operating temperature range.
 
 ## Project Documentation
 
-[View Complete Project Report](NTC-Thermistor-Design-Report.pdf)
+[View Complete Project Report](Documentation/NTC-Thermistor-Design-Report.pdf)
 
 The report includes theoretical calculations, circuit schematics,
 LTspice simulation results, hardware implementation photographs,
