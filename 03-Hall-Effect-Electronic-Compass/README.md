@@ -1,182 +1,540 @@
-# Electronic Compass Using Hall Effect Sensors
+# Hall Effect-Based Electronic Compass
+
+<div align="center">
+
+### Magnetic Field Sensing · Analog Signal Conditioning · Direction Estimation
+
+**Exploring magnetic field sensing and directional measurement through analog electronic systems.**
+
+![Institution](https://img.shields.io/badge/Institution-IIT_Madras-A51C30?style=flat-square)
+![Domain](https://img.shields.io/badge/Domain-Sensor_Engineering-0891B2?style=flat-square)
+![Sensor](https://img.shields.io/badge/Sensor-SS49E-orange?style=flat-square)
+![Simulation](https://img.shields.io/badge/Simulation-LTspice-blue?style=flat-square)
+![OpAmp](https://img.shields.io/badge/Op--Amp-MCP6004-6366F1?style=flat-square)
+![Hardware](https://img.shields.io/badge/Hardware-Implemented-238636?style=flat-square)
+
+</div>
+
+---
+
+## Quick Navigation
+
+[Overview](#project-overview) |
+[Architecture](#system-architecture) |
+[Design](#circuit-design) |
+[Theory](#mathematical-modelling) |
+[Simulation](#simulation-results) |
+[Hardware](#hardware-implementation) |
+[Results](#experimental-results) |
+[Documentation](#project-documentation)
+
+---
 
 ## Project Overview
 
 This project presents the design, simulation, and hardware
-implementation of an electronic compass using two orthogonally
-positioned SS49E Hall Effect sensors.
+implementation of an electronic compass using two
+orthogonally positioned SS49E Hall Effect sensors.
 
-The system measures magnetic field variations along the X and Y
-axes using analog signal conditioning circuits. Small variations
-in the Hall sensor output are amplified using operational
-amplifiers and analyzed for directional sensing.
+The system investigates the measurement of magnetic
+field components along two perpendicular axes and
+their application in directional sensing.
 
-The project explores magnetic field detection, offset
-compensation, amplifier design, sensor calibration, and
-experimental validation.
+An analog signal conditioning circuit based on the
+MCP6004 operational amplifier amplifies small magnetic
+field-induced voltage variations around an adjustable
+reference voltage.
 
-## Objectives
+The project explores magnetic field sensing, offset
+compensation, analog amplification, directional
+measurement, calibration, and experimental validation.
 
-- Understand the working principle of Hall Effect sensors.
-- Design an analog signal conditioning circuit.
-- Amplify small magnetic field-induced voltage variations.
-- Compensate for the inherent sensor DC offset.
-- Measure magnetic field components along two axes.
-- Analyze sensor response over a complete 360° rotation.
-- Investigate practical measurement errors and limitations.
+---
 
-## Hardware Components
+## Project Highlights
 
-| Component | Specification |
-|---|---|
-| Hall Effect Sensors | SS49E (2 units) |
-| Operational Amplifier | MCP6004 |
-| Supply Voltage | 5 V DC |
-| Input Resistor | 10 kΩ |
-| Feedback Resistor | 220 kΩ |
-| Filter Capacitor | 0.1 µF |
-| Potentiometer | 1 kΩ |
-| Prototyping Platform | Breadboard |
-| Data Acquisition | ADALM1000 |
-| Measurement Instrument | Digital Multimeter |
-| Reference Direction | Smartphone Compass |
+- Dual-axis magnetic field sensing.
+- Orthogonal Hall Effect sensor configuration.
+- SS49E linear Hall Effect sensors.
+- MCP6004-based analog signal conditioning.
+- Adjustable reference voltage and offset compensation.
+- LTspice parameter sweep simulation.
+- Gain optimization for practical hardware stability.
+- Experimental measurements over a full 360° rotation.
+- Magnetic polarity detection.
+- Direction estimation using trigonometric relationships.
+- Analysis of practical measurement limitations.
+
+---
 
 ## System Architecture
 
-Magnetic Field
-→ Dual-Axis Hall Effect Sensors
-→ Offset Compensation
-→ Signal Amplification
-→ Data Acquisition
-→ Direction Estimation
+```mermaid
+flowchart TD
+    A[External Magnetic Field] --> B[X-Axis Hall Sensor]
+    A --> C[Y-Axis Hall Sensor]
 
-Two Hall Effect sensors are positioned perpendicular to
-each other to detect magnetic field variations along
-the X and Y axes.
+    B --> D[X-Axis Signal Conditioning]
+    C --> E[Y-Axis Signal Conditioning]
 
-## Working Principle
+    F[2.5 V Reference] --> D
+    F --> E
 
-The Hall Effect sensor produces an output voltage that
-varies with the applied magnetic field.
+    D --> G[Conditioned X Output]
+    E --> H[Conditioned Y Output]
 
-The sensor output is represented by:
+    G --> I[Offset Compensation and Calibration]
+    H --> I
+
+    I --> J[Heading Estimation Model]
+    J --> K[Estimated Direction]
+```
+
+The system consists of two magnetic sensing channels
+positioned approximately 90° apart.
+
+Each sensing channel converts magnetic field variations
+into an electrical voltage, which is amplified through
+an analog signal conditioning circuit.
+
+The conditioned outputs provide the basis for
+estimating magnetic heading after appropriate
+offset and gain calibration.
+
+---
+
+## Circuit Design
+
+### Design Specifications
+
+| Parameter | Specification |
+|---|---|
+| Sensor | SS49E Linear Hall Effect Sensor |
+| Number of sensors | 2 |
+| Sensor orientation | Orthogonal, approximately 90° |
+| Operational amplifier | MCP6004 |
+| Supply voltage | 5 V |
+| Nominal sensor output | 2.5 V |
+| Adjustable reference voltage | Approximately 2.5 V |
+| Assumed sensor sensitivity | 1.8 mV / 100 µT |
+| Simulation gain magnitude | 220 V/V |
+| Hardware gain magnitude | 22 V/V |
+| Noise filtering capacitor | 0.1 µF |
+| Experimental rotation range | 0–360° |
+| Angular measurement interval | 20° |
+| Simulation environment | LTspice |
+| Implementation | Breadboard prototype |
+
+---
+
+## Mathematical Modelling
+
+### Hall Effect Principle
+
+When a current-carrying conductor or semiconductor
+is exposed to a perpendicular magnetic field,
+charge carriers experience a magnetic force.
+
+This produces a transverse potential difference
+known as the Hall voltage.
+
+The ideal Hall voltage can be expressed as:
 
 $$
-V_{Hall} = \frac{V_{DD}}{2} + kB
+V_H = \frac{IB}{nqt}
 $$
 
 Where:
 
-- VDD = Supply voltage
-- k = Sensor sensitivity
-- B = Magnetic flux density
+- $I$ is the current through the sensing material.
+- $B$ is the perpendicular magnetic flux density.
+- $n$ is the charge carrier concentration.
+- $q$ is the charge carrier magnitude.
+- $t$ is the thickness of the sensing material.
 
-For a 5 V supply, the nominal sensor output is
-approximately 2.5 V.
+---
 
-## Signal Conditioning Circuit
+### Practical Hall Sensor Output
 
-An inverting amplifier with an adjustable reference
-voltage is used to amplify small variations around
-the nominal sensor output.
-
-The output voltage is given by:
+The SS49E sensor produces an analog output centered
+approximately at half of its supply voltage.
 
 $$
-V_{out} = V_{ref} -
-\frac{R_2}{R_1}(V_{Hall}-V_{ref})
+V_{Hall} = \frac{V_{DD}}{2}+kB
 $$
 
-The magnitude of the signal gain is:
+For a 5 V supply:
 
 $$
-|A_v| = \frac{R_2}{R_1}
+V_{Hall} = 2.5+kB
 $$
 
-## Design Specifications
+Using the sensitivity assumed in the project report:
 
-| Parameter | Value |
+$$
+k = 0.018\,mV/\mu T
+$$
+
+For an assumed magnetic field component of 50 µT:
+
+$$
+\Delta V_{Hall}=0.018\times50
+$$
+
+$$
+\Delta V_{Hall}=0.9\,mV
+$$
+
+The small magnetic field-induced voltage variation
+requires amplification for practical measurement.
+
+---
+
+### Amplifier Gain Selection
+
+The initial design targeted an amplified signal
+variation of approximately 0.2 V.
+
+$$
+|A_v|=\frac{\Delta V_{out}}{\Delta V_{Hall}}
+$$
+
+$$
+|A_v|=\frac{0.2}{0.0009}
+$$
+
+$$
+|A_v|\approx222.22
+$$
+
+A gain magnitude of 220 was selected for the
+reference-biased inverting amplifier simulation.
+
+---
+
+### Reference-Biased Signal Conditioning
+
+For the implemented inverting amplifier topology:
+
+$$
+V_{out}=V_{ref}-\frac{R_2}{R_1}
+(V_{Hall}-V_{ref})
+$$
+
+The small-signal voltage gain is:
+
+$$
+A_v=-\frac{R_2}{R_1}
+$$
+
+The negative sign represents the inverting
+nature of the amplifier.
+
+When the sensor output equals the reference voltage:
+
+$$
+V_{Hall}=V_{ref}
+$$
+
+Therefore:
+
+$$
+V_{out}=V_{ref}\approx2.5\,V
+$$
+
+The circuit amplifies magnetic field-induced
+variations while maintaining a nominal output
+baseline near 2.5 V.
+
+---
+
+### Simulation Gain Configuration
+
+| Component | Value |
 |---|---|
-| Supply Voltage | 5 V |
-| Nominal Sensor Output | 2.5 V |
-| Sensor Sensitivity (Design Assumption) | 1.8 mV/100 µT |
-| Simulation Gain Magnitude | 220 |
-| Hardware Gain Magnitude | 22 |
-| Reference Voltage | Approximately 2.5 V |
-| Angular Testing Range | 0–360° |
-| Angular Measurement Interval | 20° |
-| Number of Measurement Positions | 19 |
+| Input resistor | 1 kΩ |
+| Feedback resistor | 220 kΩ |
+| Reference voltage | 2.5 V |
 
-## LTspice Simulation
+$$
+A_v=-\frac{220k}{1k}
+$$
 
-The signal conditioning circuit was simulated using
-LTspice to analyze its response to small variations
-in the Hall sensor output voltage.
+$$
+A_v=-220
+$$
 
-Simulation resistor values:
+---
 
-- R1 = 1 kΩ
-- R2 = 220 kΩ
-- Gain magnitude = 220
+### Hardware Gain Configuration
 
-The Hall sensor output was varied using the following
-parameter sweep:
+| Component | Value |
+|---|---|
+| Input resistor | 10 kΩ |
+| Feedback resistor | 220 kΩ |
+| Reference voltage | Approximately 2.5 V |
+
+$$
+A_v=-\frac{220k}{10k}
+$$
+
+$$
+A_v=-22
+$$
+
+The hardware gain was reduced to improve practical
+signal stability and reduce sensitivity to noise
+and reference voltage mismatch.
+
+---
+
+## Magnetic Direction Estimation
+
+### Ideal Magnetic Field Components
+
+For two perpendicular magnetic sensing axes:
+
+$$
+B_x=B_h\cos\theta
+$$
+
+$$
+B_y=B_h\sin\theta
+$$
+
+Where:
+
+- $B_h$ is the horizontal magnetic field magnitude.
+- $B_x$ is the X-axis magnetic field component.
+- $B_y$ is the Y-axis magnetic field component.
+- $\theta$ is the magnetic heading angle.
+
+The ideal X and Y magnetic field components exhibit
+a phase difference of 90°.
+
+```mermaid
+xychart-beta
+    title "Ideal Normalized Magnetic Field Components"
+    x-axis "Rotation Angle (Degrees)" [0, 45, 90, 135, 180, 225, 270, 315, 360]
+    y-axis "Normalized Magnetic Field" -1 --> 1
+    line [1, 0.707, 0, -0.707, -1, -0.707, 0, 0.707, 1]
+    line [0, 0.707, 1, 0.707, 0, -0.707, -1, -0.707, 0]
+```
+
+The first curve represents the ideal X-axis component,
+and the second represents the ideal Y-axis component.
+
+These curves describe theoretical behavior rather
+than measured experimental results.
+
+### Offset and Gain Compensation
+
+Before estimating the heading, the nominal DC
+offset must be removed from each measured channel.
+
+$$
+X=\frac{V_x-V_{x,0}}{S_x}
+$$
+
+$$
+Y=\frac{V_y-V_{y,0}}{S_y}
+$$
+
+Where:
+
+- $V_x$ and $V_y$ are the conditioned sensor outputs.
+- $V_{x,0}$ and $V_{y,0}$ are calibrated channel offsets.
+- $S_x$ and $S_y$ are signed channel sensitivities.
+
+### Heading Calculation
+
+A quadrant-aware heading estimation method is:
+
+$$
+\theta=\mathrm{atan2}(Y,X)
+$$
+
+Converting the result to degrees:
+
+$$
+\theta_{deg}=\theta\frac{180}{\pi}
+$$
+
+Normalizing the heading between 0° and 360°:
+
+$$
+\theta_{heading}=(\theta_{deg}+360)\bmod 360
+$$
+
+The atan2 function resolves quadrant ambiguity
+and provides a suitable computational approach
+for future digital implementation.
+
+Accurate heading estimation requires sensor alignment,
+offset calibration, gain matching, and compensation
+for magnetic interference.
+
+---
+
+## Simulation Results
+
+The Hall Effect signal conditioning circuit was
+simulated using LTspice to evaluate its response
+to small input voltage variations.
+
+### Simulation Configuration
+
+The Hall sensor was represented by a voltage source
+with a nominal output of 2.5 V.
+
+A parameter sweep was performed using:
 
 ```spice
 .step param Vhall 2.4982 2.5018 0.00018
 .op
 ```
 
-The simulation demonstrated an approximately linear
-inverting response over the selected input range.
+### Simulation Parameters
 
-[View LTspice Circuit](Simulation/Hall-Effect-Signal-Conditioning.asc)
+| Parameter | Value |
+|---|---|
+| Minimum sensor voltage | 2.4982 V |
+| Maximum sensor voltage | 2.5018 V |
+| Nominal sensor voltage | 2.5 V |
+| Voltage step | 0.18 mV |
+| Input voltage variation | ±1.8 mV |
+| Amplifier gain magnitude | 220 V/V |
+| Analysis type | DC operating point sweep |
+
+### Expected Output Response
+
+Using the reference-biased inverting amplifier model:
+
+$$
+V_{out}=2.5-220(V_{Hall}-2.5)
+$$
+
+| Hall Sensor Voltage (V) | Calculated Output Voltage (V) |
+|---:|---:|
+| 2.4982 | 2.896 |
+| 2.4991 | 2.698 |
+| 2.5000 | 2.500 |
+| 2.5009 | 2.302 |
+| 2.5018 | 2.104 |
+
+The calculated total output voltage variation is:
+
+$$
+\Delta V_{out}=2.896-2.104
+$$
+
+$$
+\Delta V_{out}=0.792\,V
+$$
+
+### Simulated Transfer Characteristics
+
+The LTspice simulation demonstrated an approximately
+linear output response with a negative slope,
+consistent with the inverting amplifier topology.
+
+The simulated output voltage changed by approximately
+0.8 V across the selected input voltage sweep.
+
+### Simulation Resources
+
+- [LTspice Circuit Schematic](Hall-Effect-Signal-Conditioning.asc)
+- [Simulation Log](Hall-Effect-Signal-Conditioning.log)
+- [Simulation Data](Hall-Effect-Signal-Conditioning.raw)
+- [Original Circuit and Simulation Results](Electronic-Compass-Design-Report.pdf#page=6)
+
+---
 
 ## Hardware Implementation
 
-The circuit was implemented on a breadboard using
-SS49E Hall Effect sensors and an MCP6004 operational
-amplifier.
+The electronic compass was physically implemented
+using two SS49E Hall Effect sensors and the MCP6004
+operational amplifier.
 
-Hardware resistor values:
+The sensors were positioned approximately perpendicular
+to each other to investigate magnetic field components
+along two sensing axes.
 
-- R1 = 10 kΩ
-- R2 = 220 kΩ
-- Gain magnitude = 22
+### Components and Equipment
 
-A lower gain was selected for the hardware implementation
-to reduce sensitivity to noise and offset errors.
+| Component / Equipment | Application |
+|---|---|
+| SS49E Hall Effect Sensors | Magnetic field sensing |
+| MCP6004 | Analog signal conditioning |
+| 10 kΩ resistors | Input resistance |
+| 220 kΩ resistors | Feedback resistance |
+| 0.1 µF capacitor | Noise filtering |
+| 1 kΩ potentiometer | Adjustable reference voltage |
+| Breadboard | Circuit prototyping |
+| ADALM1000 | Signal acquisition |
+| PixelPulse | Real-time voltage monitoring |
+| Digital multimeter | Experimental voltage measurements |
+| Mobile compass | Reference angular positioning |
 
-A 0.1 µF capacitor was used for noise filtering,
-and an adjustable reference voltage was used for
-offset compensation.
+### Gain Optimization
 
-## Direction Estimation
+| Configuration | Gain Magnitude |
+|---|---:|
+| LTspice simulation | 220 |
+| Hardware implementation | 22 |
 
-The X-axis and Y-axis sensor outputs can be used
-to estimate the magnetic heading after calibration
-and offset compensation.
+A higher gain was initially used in simulation to
+visualize small magnetic field-induced voltage changes.
 
-A quadrant-aware heading calculation is:
+During hardware implementation, the gain was reduced
+to limit the amplification of unwanted noise and
+offset errors.
 
-$$
-\theta = \operatorname{atan2}(B_y,B_x)
-$$
+This design modification demonstrates the practical
+trade-off between amplification and signal stability.
 
-Where Bx and By represent the calibrated magnetic
-field components derived from the sensor outputs.
+[View Original Breadboard Prototype](Electronic-Compass-Design-Report.pdf#page=9)
 
-The calculated angle can be normalized to a
-range of 0–360°.
+---
+
+## Magnetic Polarity Detection
+
+The sensor response was evaluated by applying
+external magnetic fields with different polarities.
+
+| Magnetic Condition | Observed Behavior |
+|---|---|
+| No nearby applied magnet | Output approximately 2.5 V |
+| One magnetic polarity | Output voltage changes in one direction |
+| Opposite magnetic polarity | Output voltage changes in the opposite direction |
+
+The direction of the voltage change depends on
+sensor orientation and amplifier polarity.
+
+The experiment demonstrated the ability to detect
+changes in magnetic field polarity.
+
+[View Magnetic Field Testing](Electronic-Compass-Design-Report.pdf#page=12)
+
+---
 
 ## Experimental Results
 
-The sensor assembly was rotated through 360° in
-increments of 20° using a smartphone compass
-as the reference.
+### Measurement Procedure
 
-| Angle (°) | Measured Vx (V) | Measured Vy (V) |
-|---|---|---|
+1. Align the sensor assembly to an initial reference direction.
+2. Establish the reference angle using a mobile compass.
+3. Measure the X-axis and Y-axis output voltages.
+4. Rotate the sensor assembly in increments of 20°.
+5. Allow the output voltages to stabilize.
+6. Record both channel outputs using a digital multimeter.
+7. Repeat the procedure through a full 360° rotation.
+8. Compare the measurements with the theoretical reference values.
+
+### Experimental Angular Response
+
+| Reference Angle (°) | Measured Vx (V) | Measured Vy (V) |
+|---:|---:|---:|
 | 0 | 2.51 | 2.51 |
 | 20 | 2.42 | 2.48 |
 | 40 | 2.63 | 2.64 |
@@ -197,85 +555,250 @@ as the reference.
 | 340 | 2.35 | 2.42 |
 | 360 | 2.50 | 2.50 |
 
-## Key Findings
+### Measured Dual-Axis Response
 
-- Successfully implemented dual-axis magnetic sensing.
-- Demonstrated magnetic polarity detection.
-- Verified analog signal amplification using LTspice.
-- Investigated the trade-off between gain and stability.
-- Recorded sensor responses over a complete rotation.
-- Identified deviations from ideal sinusoidal behavior.
-- Evaluated practical offset, noise, and calibration issues.
+```mermaid
+xychart-beta
+    title "Measured Hall Sensor Outputs vs Rotation Angle"
+    x-axis "Angle (Degrees)" [0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 240, 260, 280, 300, 320, 340, 360]
+    y-axis "Output Voltage (V)" 2.1 --> 2.8
+    line [2.51, 2.42, 2.63, 2.46, 2.43, 2.39, 2.47, 2.23, 2.50, 2.58, 2.48, 2.55, 2.48, 2.61, 2.62, 2.63, 2.36, 2.35, 2.50]
+    line [2.51, 2.48, 2.64, 2.42, 2.55, 2.48, 2.52, 2.60, 2.54, 2.39, 2.45, 2.24, 2.62, 2.63, 2.65, 2.55, 2.46, 2.42, 2.50]
+```
 
-## Limitations
+The first curve represents the measured X-axis output,
+and the second represents the measured Y-axis output.
 
-- Hall sensor offset variations.
-- Reference voltage mismatch.
-- External magnetic interference.
-- Breadboard connection noise.
-- Manual angular positioning errors.
-- Limited sensitivity to weak magnetic fields.
+The measurements demonstrate voltage variations across
+different angular positions.
 
-The prototype demonstrates magnetic sensing and
-direction-dependent voltage variations. Accurate
-absolute heading estimation requires further
-calibration and experimental validation.
+However, the experimental response contains substantial
+deviations from ideal sinusoidal behavior, indicating
+that further calibration and noise reduction are
+required for reliable heading estimation.
 
-## Future Improvements
+[View Complete Experimental Dataset](Electronic-Compass-Design-Report.pdf#page=18)
 
-- Implement individual sensor offset calibration.
-- Apply digital filtering and signal averaging.
-- Improve mechanical alignment of the sensors.
-- Integrate a microcontroller for heading computation.
-- Implement magnetic interference compensation.
-- Develop a dedicated PCB.
-- Add a digital heading display.
-- Validate heading accuracy against a reference compass.
+---
 
-## Applications
+## Engineering Results Summary
 
-- Electronic navigation systems
-- Robotics and autonomous systems
-- Magnetic field detection
-- Orientation sensing
-- Embedded instrumentation
-- Industrial magnetic sensing
+| Performance Parameter | Result |
+|---|---|
+| Sensor configuration | Dual-axis Hall Effect sensing |
+| Simulation gain magnitude | 220 V/V |
+| Hardware gain magnitude | 22 V/V |
+| Nominal output baseline | Approximately 2.5 V |
+| Simulated output variation | Approximately 0.8 V |
+| Experimental rotation range | 0–360° |
+| Angular measurement interval | 20° |
+| Recorded angular positions | 19 |
+| Measured X-axis voltage range | 2.23–2.63 V |
+| Measured Y-axis voltage range | 2.24–2.65 V |
+| Magnetic polarity detection | Demonstrated |
+| Hardware implementation | Breadboard prototype |
+| Quantitative heading accuracy | Not established |
+
+---
+
+## Engineering Observations
+
+- Small magnetic field-induced voltage variations
+  require analog signal conditioning.
+
+- Reference voltage adjustment is important for
+  compensating the nominal Hall sensor offset.
+
+- High amplifier gain increases sensitivity to
+  both the desired signal and unwanted disturbances.
+
+- Reducing the hardware gain improved practical
+  signal stability during implementation.
+
+- The measured sensor outputs varied with angular
+  position but deviated from the ideal dual-axis model.
+
+- Magnetic polarity detection was demonstrated
+  through changes in the sensor output voltage.
+
+- Further calibration is required before the system
+  can provide reliable quantitative heading measurements.
+
+---
+
+## Measurement Limitations
+
+The practical implementation was affected by several
+potential sources of measurement error.
+
+| Limitation | Potential Effect |
+|---|---|
+| Sensor offset | Shifts the nominal output baseline |
+| Reference voltage mismatch | Introduces amplified DC errors |
+| Magnetic interference | Distorts magnetic field measurements |
+| Sensor alignment error | Introduces cross-axis sensitivity |
+| Breadboard connections | Introduces noise and instability |
+| Manual angular positioning | Reduces angular measurement precision |
+| Temperature variation | Changes sensor response |
+| Limited hardware gain | Reduces sensitivity to weak magnetic fields |
+
+These limitations highlight the importance of
+calibration, environmental control, and hardware
+optimization in magnetic sensing systems.
+
+---
+
+## Engineering Workflow
+
+```mermaid
+flowchart TD
+    A[Hall Effect Sensor Characterization] --> B[Magnetic Field Modelling]
+    B --> C[Signal Conditioning Design]
+    C --> D[LTspice Simulation]
+    D --> E[Hardware Implementation]
+    E --> F[Reference Voltage Adjustment]
+    F --> G[Gain Optimization]
+    G --> H[Dual-Axis Measurements]
+    H --> I[Angular Response Analysis]
+    I --> J[Calibration and Error Analysis]
+    J --> K[Engineering Evaluation]
+```
+
+---
 
 ## Tools and Technologies
 
-- LTspice
-- PixelPulse
-- ADALM1000
-- Analog Electronics
-- Hall Effect Sensors
-- Operational Amplifiers
-- Signal Conditioning
-- Sensor Calibration
-- Hardware Prototyping
-- Experimental Data Analysis
+| Tool / Technology | Application |
+|---|---|
+| LTspice | Analog circuit simulation |
+| SS49E | Magnetic field sensing |
+| MCP6004 | Analog amplification |
+| ADALM1000 | Signal acquisition |
+| PixelPulse | Real-time signal visualization |
+| Digital Multimeter | Voltage measurement |
+| Mobile Compass | Angular reference |
+| Breadboard | Hardware prototyping |
+
+---
+
+## Technical Skills Demonstrated
+
+- Magnetic field sensing
+- Hall Effect sensor interfacing
+- Analog electronic circuit design
+- Operational amplifier circuits
+- Reference voltage adjustment
+- Offset compensation
+- Signal conditioning
+- LTspice parameter sweep simulation
+- Dual-axis sensor measurement
+- Trigonometric direction estimation
+- Hardware prototyping and debugging
+- Experimental data acquisition
+- Measurement error analysis
+- Engineering trade-off evaluation
+- Technical documentation
+
+---
+
+## Reproducing the Simulation
+
+1. Download the LTspice circuit schematic.
+2. Open the circuit in LTspice.
+3. Examine the reference-biased amplifier topology.
+4. Verify the input and feedback resistor values.
+5. Configure the Hall sensor voltage parameter.
+6. Run the DC operating point parameter sweep.
+7. Observe the relationship between sensor voltage
+   and amplifier output.
+8. Compare the simulated response with the
+   theoretical amplifier model.
+
+[Open LTspice Circuit](Hall-Effect-Signal-Conditioning.asc)
+
+---
 
 ## Project Documentation
 
-[View Complete Project Report](Documentation/Electronic-Compass-Design-Report.pdf)
+| Resource | Description |
+|---|---|
+| [LTspice Circuit](Hall-Effect-Signal-Conditioning.asc) | Original signal conditioning circuit |
+| [Simulation Log](Hall-Effect-Signal-Conditioning.log) | LTspice simulation log |
+| [Simulation Data](Hall-Effect-Signal-Conditioning.raw) | Generated simulation results |
+| [Technical Design Report](Electronic-Compass-Design-Report.pdf) | Complete theory, circuit design, hardware photographs, experimental measurements, and analysis |
 
-The report includes theoretical calculations, circuit
-schematics, LTspice simulations, hardware implementation,
-magnetic polarity testing, angular measurements, and
-experimental error analysis.
+---
 
-## Conclusion
+## Repository Structure
 
-This project demonstrates the practical implementation
-of a dual-axis Hall Effect magnetic sensing system.
+```text
+03-Hall-Effect-Electronic-Compass/
+│
+├── Electronic-Compass-Design-Report.pdf
+├── Hall-Effect-Signal-Conditioning.asc
+├── Hall-Effect-Signal-Conditioning.log
+├── Hall-Effect-Signal-Conditioning.raw
+└── README.md
+```
 
-The results highlight the importance of signal conditioning,
-gain selection, offset compensation, sensor calibration,
-and noise reduction in magnetic direction sensing systems.
+---
+
+## Potential Applications
+
+- Electronic compass systems
+- Magnetic field monitoring
+- Embedded navigation systems
+- Robotic orientation sensing
+- Contactless position sensing
+- Magnetic polarity detection
+- Industrial magnetic sensing
+- Sensor fusion systems
+
+---
+
+## Future Improvements
+
+- Perform systematic offset and gain calibration.
+- Improve orthogonal sensor alignment.
+- Investigate hard-iron and soft-iron compensation.
+- Implement digital averaging and filtering.
+- Characterize magnetic interference.
+- Improve weak magnetic field sensitivity.
+- Develop a PCB-based sensing module.
+- Integrate an ADC and microcontroller.
+- Implement real-time heading estimation using atan2.
+- Validate heading accuracy against a calibrated reference.
+- Investigate three-axis magnetic sensing and tilt compensation.
+
+---
 
 ## Author
 
 **Sahil Raj**
 
-Electronics Systems | IIT Madras
+BS in Electronic Systems  
+Indian Institute of Technology Madras
 
-Developed as part of the Sensors Lab coursework.
+Analog Electronics · Embedded Systems · Sensor Engineering
+· Hardware Design · Signal Processing
+
+[GitHub Profile](https://github.com/sahilrajkhurana)
+
+---
+
+## Academic Acknowledgement
+
+This project was developed as part of the Sensors
+Laboratory coursework at IIT Madras.
+
+---
+
+[← Back to Sensor Engineering Projects](../)
+
+<div align="center">
+
+**Design · Simulate · Implement · Validate**
+
+*Transforming magnetic fields into meaningful electronic measurements.*
+
+</div>
